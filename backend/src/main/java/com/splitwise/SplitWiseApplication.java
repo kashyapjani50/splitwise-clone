@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @EnableAsync
 public class SplitWiseApplication {
+//    Entry Point
     public static void main(String[] args) {
         SpringApplication.run(SplitWiseApplication.class, args);
     }
