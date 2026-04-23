@@ -1,0 +1,125 @@
+# ================== COMMON CONFIG (all profiles) ==================
+spring:
+  profiles:
+    active: dev
+  application:
+    name: splitwise-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+server:
+  port: 9091
+  error:
+    include-message: always
+    include-binding-errors: always
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:U3BsaXRXaXNlQ2xvbmVTZWNyZXRLZXlGb3JKV1RUb2tlbkdlbmVyYXRpb24yMDI0}
+    expiration: 86400000          # 24 hours in ms
+    refresh-expiration: 604800000 # 7 days in ms
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:rzp_test_ReluLsubMo38bS}
+    key-secret: ${RAZORPAY_KEY_SECRET:HeQPwxTwP6O8OyJLfqX79G2n}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:your_webhook_secret}
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  ocr:
+    tessdata-path: ${TESSDATA_PATH:./tessdata}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+
+logging:
+  level:
+    com.splitwise: DEBUG
+    org.springframework.security: WARN
+    org.springframework.web.socket: WARN
+
+---
+# ================== DEV PROFILE (H2 in-memory) ==================
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:splitwisedb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:your-email@gmail.com}
+    password: ${MAIL_PASSWORD:your-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+---
+# ================== PROD PROFILE (PostgreSQL) ==================
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/splitwisedb}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:password}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 20
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true

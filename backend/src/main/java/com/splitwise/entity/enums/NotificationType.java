@@ -1,0 +1,13 @@
+package com.splitwise.entity.enums;
+
+public enum NotificationType {
+    EXPENSE_ADDED,
+    EXPENSE_UPDATED,
+    EXPENSE_DELETED,
+    MEMBER_ADDED,
+    MEMBER_REMOVED,
+    PAYMENT_RECEIVED,
+    PAYMENT_SENT,
+    SETTLEMENT_REMINDER,
+    RECURRING_EXPENSE_CREATED
+}
